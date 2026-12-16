@@ -1,6 +1,6 @@
 # Maintainer: Seth Digerati
 pkgname=pinentry-gpui
-pkgver=0.1.2
+pkgver=0.1.3
 pkgrel=1
 pkgdesc="Native Wayland pinentry with GPUI - floating popup, no Qt/GTK"
 arch=('x86_64' 'aarch64')
@@ -13,7 +13,7 @@ makedepends=('cargo' 'vulkan-headers')
 # lld cannot resolve wl_log_trampoline_* symbols from a slim archive index.
 options=(!lto)
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('d3cef0aa60474521ba60539164db4c1b8c2d0215b3cbbe0e985e96ddc801851f')
+sha256sums=('59d394f08b6b3b5fb468ff814da6923f9a5485b4d71c7626c3c45e0db32a01b2')
 
 build() {
   cd "$pkgname-$pkgver"
