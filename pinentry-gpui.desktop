@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Pinentry (GPUI)
+Comment=Passphrase entry dialog for GnuPG
+Exec=pinentry-gpui
+Icon=dialog-password
+Type=Application
+Categories=Utility;
+NoDisplay=true
