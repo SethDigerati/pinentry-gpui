@@ -2,5 +2,24 @@
 name = "pinentry-gpui"
 version = "0.1.0"
 edition = "2024"
+license = "GPL-3.0-or-later"
+description = "A native GPUI pinentry for Wayland (wlroots) compositors"
+homepage = "https://github.com/SethDigerati/pinentry-gpui"
+repository = "https://github.com/SethDigerati/pinentry-gpui"
 
 [dependencies]
+gpui-ce = { version = "=0.3.0", default-features = false, features = ["wayland"] }
+gpui_platform = { version = "=0.3.0", package = "gpui_ce_platform", default-features = false, features = ["wayland"] }
+zeroize = { version = "1", features = ["derive"] }
+
+# Local patch: gpui_ce_linux 0.3.0 panics on compositors that never send a
+# wl_keyboard.keymap event (e.g. some wlroots setups). See vendor/gpui_ce_linux.
+[patch.crates-io]
+gpui_ce_linux = { path = "vendor/gpui_ce_linux" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
