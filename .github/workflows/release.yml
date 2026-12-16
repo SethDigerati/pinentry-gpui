@@ -1,0 +1,75 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libfontconfig1-dev libfreetype-dev libxkbcommon-dev \
+            libxcb1-dev libwayland-dev pkg-config
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Package tarball
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          root="pinentry-gpui-${version}-${{ matrix.arch }}-linux"
+          mkdir -p "$root"
+          install -Dm755 target/release/pinentry-gpui "$root/pinentry-gpui"
+          install -Dm644 LICENSE "$root/LICENSE"
+          install -Dm644 README.md "$root/README.md"
+          install -Dm644 pinentry-gpui.desktop "$root/pinentry-gpui.desktop"
+          tar -czf "${root}.tar.gz" "$root"
+          sha256sum "${root}.tar.gz" > "sha256sums-${{ matrix.arch }}.txt"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.arch }}
+          path: |
+            *.tar.gz
+            sha256sums-*.txt
+
+  release:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - name: Merge checksum files
+        run: |
+          cat sha256sums-*.txt | sort -k2 > sha256sums.txt
+          ls -la
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            *.tar.gz
+            sha256sums.txt
+          generate_release_notes: true
