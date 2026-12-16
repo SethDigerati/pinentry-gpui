@@ -19,6 +19,8 @@ the bottom of this README.
   usual `OPTION`s (`timeout`, `ttyname`, `display`, `lc-*`, …)
 - Passphrase held only in zeroizing memory; never written to the clipboard
   (paste-*in* with Ctrl+V is supported)
+- Optional dark theme and padlock icon, both opt-in via environment
+  (`PINENTRY_GPUI_THEME=dark`, `PINENTRY_GPUI_ICON=1`); off by default
 - Single small binary, one process per prompt, no daemon, no network
 
 ## Requirements
