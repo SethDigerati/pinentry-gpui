@@ -19,6 +19,7 @@
 //! GPUI dialog view and the dialog service that opens prompt windows
 //! on behalf of the protocol thread.
 
+use crate::config::UiConfig;
 use crate::prompt::{PromptKind, PromptRequest, PromptResult};
 use gpui::{
     App, AppContext, Context, Entity, FocusHandle, Focusable, Global, InteractiveElement,
@@ -33,78 +34,6 @@ use zeroize::Zeroizing;
 /// Padlock glyph shown next to the description, like upstream's icon.
 const KEY_SVG: &[u8] = b"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill-rule=\"evenodd\" d=\"M7.6 11.5 V10 a4.4 4.4 0 0 1 8.8 0 V11.5 h-2.4 V10 a2 2 0 0 0 -4 0 V11.5 Z M5 12.5 a2 2 0 0 1 2-2 h10 a2 2 0 0 1 2 2 v6 a2 2 0 0 1 -2 2 H7 a2 2 0 0 1 -2-2 Z M12 13.4 m-1.7 0 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0 Z M11.2 15.2 h1.6 l.55 3.6 h-2.7 Z\"/></svg>";
 
-#[derive(Clone, Copy)]
-struct Theme {
-    bg: u32,
-    text: u32,
-    field_bg: u32,
-    border: u32,
-    error: u32,
-    button_bg: u32,
-    button_hover: u32,
-    primary_bg: u32,
-    primary_hover: u32,
-    quality_track: u32,
-    icon: u32,
-}
-
-const THEME_LIGHT: Theme = Theme {
-    bg: 0xf4f4f6ff,
-    text: 0x16181dff,
-    field_bg: 0xffffffff,
-    border: 0x9a9da6ff,
-    error: 0xc22e2eff,
-    button_bg: 0xe8e9edff,
-    button_hover: 0xdcdfe7ff,
-    primary_bg: 0x2f6fedff,
-    primary_hover: 0x2a63d6ff,
-    quality_track: 0xd8dbe2ff,
-    icon: 0x2f6fedff,
-};
-
-const THEME_DARK: Theme = Theme {
-    bg: 0x24262bff,
-    text: 0xe8e9edff,
-    field_bg: 0x1b1d21ff,
-    border: 0x555963ff,
-    error: 0xff6b6bff,
-    button_bg: 0x3a3d44ff,
-    button_hover: 0x454955ff,
-    primary_bg: 0x2f6fedff,
-    primary_hover: 0x4584ffff,
-    quality_track: 0x3d4048ff,
-    icon: 0x8ab4ffff,
-};
-
-/// Theme selection is opt-in: dark only when
-/// `PINENTRY_GPUI_THEME=dark`; light otherwise. No external
-/// configuration (GTK env vars or settings files) is consulted.
-fn detect_theme() -> Theme {
-    if detect_dark() {
-        THEME_DARK
-    } else {
-        THEME_LIGHT
-    }
-}
-
-fn detect_dark() -> bool {
-    matches!(
-        std::env::var("PINENTRY_GPUI_THEME")
-            .map(|v| v.to_ascii_lowercase())
-            .as_deref(),
-        Ok("dark")
-    )
-}
-
-/// The padlock icon is opt-in via `PINENTRY_GPUI_ICON=1`.
-fn detect_icon() -> bool {
-    matches!(
-        std::env::var("PINENTRY_GPUI_ICON")
-            .map(|v| v.to_ascii_lowercase())
-            .as_deref(),
-        Ok("1") | Ok("true") | Ok("on") | Ok("yes")
-    )
-}
 
 /// Local passphrase-quality estimate in 0..=100. Displayed only; this
 /// mirrors upstream's informational quality bar without requiring the
@@ -195,12 +124,11 @@ pub struct PinentryView {
     repeating: bool,
     local_error: String,
     done: bool,
-    theme: Theme,
-    show_icon: bool,
+    cfg: UiConfig,
 }
 
 impl PinentryView {
-    fn new(req: PromptRequest, focus_handle: FocusHandle, _cx: &mut Context<Self>) -> Self {
+    fn new(req: PromptRequest, focus_handle: FocusHandle, cfg: UiConfig, _cx: &mut Context<Self>) -> Self {
         Self {
             req,
             focus_handle,
@@ -210,8 +138,7 @@ impl PinentryView {
             repeating: false,
             local_error: String::new(),
             done: false,
-            theme: detect_theme(),
-            show_icon: detect_icon(),
+            cfg,
         }
     }
 
@@ -387,23 +314,23 @@ impl PinentryView {
         on_click: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
     ) -> impl IntoElement {
         let bg = if primary {
-            self.theme.primary_bg
+            self.cfg.theme.primary_bg
         } else {
-            self.theme.button_bg
+            self.cfg.theme.button_bg
         };
         let hover = if primary {
-            self.theme.primary_hover
+            self.cfg.theme.primary_hover
         } else {
-            self.theme.button_hover
+            self.cfg.theme.button_hover
         };
-        let fg = if primary { 0xffffffff } else { self.theme.text };
+        let fg = if primary { 0xffffffff } else { self.cfg.theme.text };
         div()
             .id(id)
             .px_3()
             .py_1()
             .rounded_sm()
             .border_1()
-            .border_color(rgba(self.theme.border))
+            .border_color(rgba(self.cfg.theme.border))
             .bg(rgba(bg))
             .text_color(rgba(fg))
             .cursor_pointer()
@@ -433,10 +360,11 @@ impl Render for PinentryView {
             .size_full()
             .flex()
             .flex_col()
-            .gap_2()
-            .p_3()
-            .bg(rgba(self.theme.bg))
-            .text_color(rgba(self.theme.text))
+            .gap(px(self.cfg.gap_px))
+            .p(px(self.cfg.padding_px))
+            .bg(rgba(self.cfg.theme.bg))
+            .text_color(rgba(self.cfg.theme.text))
+            .text_size(px(14.0 * self.cfg.font_scale))
             .id("pinentry-root")
             .track_focus(&self.focus_handle)
             .on_key_down(cx.listener(|this, ev, window, cx| this.on_key_down(ev, window, cx)))
@@ -444,24 +372,27 @@ impl Render for PinentryView {
                 this.focus_handle.focus(window, cx);
             }));
 
+        if let Some(family) = &self.cfg.font_family {
+            col = col.font_family(family.clone());
+        }
         if !self.req.description.is_empty() {
-            if self.show_icon {
+            if self.cfg.show_icon {
                 col = col.child(
                     div()
                         .flex()
                         .flex_row()
                         .items_start()
-                        .gap_2()
+                        .gap(px(self.cfg.gap_px))
                         .child(
                             svg()
-                                .data(KEY_SVG)
-                                .size(px(28.))
-                                .text_color(rgba(self.theme.icon)),
+                                .data(self.cfg.icon_svg.as_deref().unwrap_or(KEY_SVG))
+                                .size(px(self.cfg.icon_size_px))
+                                .text_color(rgba(self.cfg.theme.icon)),
                         )
-                        .child(div().text_sm().child(self.req.description.clone())),
+                        .child(div().child(self.req.description.clone())),
                 );
             } else {
-                col = col.child(div().text_sm().child(self.req.description.clone()));
+                col = col.child(div().child(self.req.description.clone()));
             }
         }
 
@@ -473,8 +404,8 @@ impl Render for PinentryView {
         if !error_text.is_empty() {
             col = col.child(
                 div()
-                    .text_sm()
-                    .text_color(rgba(self.theme.error))
+                    
+                    .text_color(rgba(self.cfg.theme.error))
                     .child(error_text),
             );
         }
@@ -489,32 +420,32 @@ impl Render for PinentryView {
                 self.req.prompt.clone()
             };
             col = col.child(
-                div().flex().flex_row().items_center().gap_2().child(
-                    div().text_sm().child(label),
+                div().flex().flex_row().items_center().gap(px(self.cfg.gap_px)).child(
+                    div().child(label),
                 ).child(
                     div()
                         .flex_1()
                         .border_1()
-                        .border_color(rgba(self.theme.border))
+                        .border_color(rgba(self.cfg.theme.border))
                         .rounded_sm()
-                        .bg(rgba(self.theme.field_bg))
-                        .px_2()
-                        .py_1()
-                        .child(div().text_sm().child(self.masked_field())),
+                        .bg(rgba(self.cfg.theme.field_bg))
+                        .px(px(self.cfg.field_px))
+                        .py(px(self.cfg.field_py))
+                        .child(div().child(self.masked_field())),
                 ),
             );
 
             if let Some(qlabel) = &self.req.quality_label {
                 let score = estimate_quality(&self.pin.clone());
                 col = col.child(
-                    div().flex().flex_row().items_center().gap_2()
-                        .child(div().text_xs().child(qlabel.clone()))
+                    div().flex().flex_row().items_center().gap(px(self.cfg.gap_px))
+                        .child(div().text_size(px(12.0 * self.cfg.font_scale)).child(qlabel.clone()))
                         .child(
                             div()
                                 .flex_1()
                                 .h_2()
                                 .rounded_sm()
-                                .bg(rgba(self.theme.quality_track))
+                                .bg(rgba(self.cfg.theme.quality_track))
                                 .child(
                                     div()
                                         .h_full()
@@ -528,10 +459,10 @@ impl Render for PinentryView {
         }
 
         if let Some(hint) = &self.req.constraints_hint {
-            col = col.child(div().text_xs().child(hint.clone()));
+            col = col.child(div().text_size(px(12.0 * self.cfg.font_scale)).child(hint.clone()));
         }
 
-        let mut buttons = div().flex().flex_row().justify_end().gap_2().mt_auto();
+        let mut buttons = div().flex().flex_row().justify_end().gap(px(self.cfg.gap_px)).mt_auto();
         match self.req.kind {
             PromptKind::GetPin => {
                 buttons = buttons.child(self.button(
@@ -668,9 +599,16 @@ fn tick(app: &mut App) {
 fn open_dialog(app: &mut App, req: PromptRequest) {
     let deadline = req.timeout.map(|t| Instant::now() + t);
     let fallback_responder = req.responder.clone();
-    let win_h = if req.quality_label.is_some() { 330.0 } else { 280.0 };
+    let cfg = UiConfig::load();
+    let win_w = cfg.width_px;
+    let win_h = cfg.height_px
+        + if req.quality_label.is_some() {
+            cfg.quality_extra_px
+        } else {
+            0.0
+        };
     let options = WindowOptions {
-        window_bounds: Some(WindowBounds::centered(size(px(440.0), px(win_h)), app)),
+        window_bounds: Some(WindowBounds::centered(size(px(win_w), px(win_h)), app)),
         focus: true,
         show: true,
         app_id: Some("pinentry-gpui".to_string()),
@@ -680,7 +618,7 @@ fn open_dialog(app: &mut App, req: PromptRequest) {
     let result = app.open_window(options, |window, cx| {
         window.set_window_title(&req.title);
         let focus_handle = cx.focus_handle();
-        let view: Entity<PinentryView> = cx.new(|cx| PinentryView::new(req, focus_handle, cx));
+        let view: Entity<PinentryView> = cx.new(|cx| PinentryView::new(req, focus_handle, cfg, cx));
         let fh = view.read(cx).focus_handle.clone();
         // Keep the original title: sway matches floating rules on it.
         fh.focus(window, cx);

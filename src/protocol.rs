@@ -29,7 +29,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::sync::mpsc::Sender;
 use std::time::Duration;
 
-const VERSION: &str = "0.1.2";
+const VERSION: &str = "0.1.3";
 
 type RequestSender = Sender<PromptRequest>;
 

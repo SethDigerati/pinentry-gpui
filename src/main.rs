@@ -21,13 +21,14 @@
 //! protocol on stdin/stdout, like pinentry-qt and pinentry-gtk.
 
 mod assuan;
+mod config;
 mod prompt;
 mod protocol;
 mod ui;
 
 use gpui::QuitMode;
 
-const VERSION_LINE: &str = "pinentry-gpui (pinentry) 0.1.2";
+const VERSION_LINE: &str = "pinentry-gpui (pinentry) 0.1.3";
 
 fn print_version() {
     println!("{}", VERSION_LINE);

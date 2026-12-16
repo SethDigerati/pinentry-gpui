@@ -21,6 +21,9 @@ the bottom of this README.
   (paste-*in* with Ctrl+V is supported)
 - Optional dark theme and padlock icon, both opt-in via environment
   (`PINENTRY_GPUI_THEME=dark`, `PINENTRY_GPUI_ICON=1`); off by default
+- Optional appearance customization via a config file: colors, font
+  family/scale, spacing, default window size, and a user-supplied SVG
+  icon (see [Customization](#customization))
 - Single small binary, one process per prompt, no daemon, no network
 
 ## Requirements
@@ -78,6 +81,53 @@ for_window [app_id="pinentry-gpui"] floating enable, border normal, move positio
 
 Other wlroots compositors (Hyprland, river, labwc, wayfire) accept the
 window as a normal toplevel; no compositor-specific APIs are used.
+
+## Customization
+
+Appearance customization is optional and off by default: with no config
+file, the popup uses the built-in light theme and 440x280 size. Settings
+are read from `$XDG_CONFIG_HOME/pinentry-gpui/config.conf` (fallback
+`~/.config/pinentry-gpui/config.conf`), or from the absolute path in
+`PINENTRY_GPUI_CONFIG`, when each prompt starts. The format is simple
+`key = value` lines with `#` comments. Unknown or invalid entries are
+ignored individually, so a bad config can never break a prompt.
+Recognized environment variables (`PINENTRY_GPUI_THEME`,
+`PINENTRY_GPUI_ICON`) override the file; since `gpg-agent` launches
+pinentry, environment overrides belong in the agent's environment.
+
+```conf
+theme = dark
+color_bg = #102030
+color_primary_bg = #7a2ea0
+font_family = Noto Sans
+font_scale = 1.25
+padding_px = 24
+gap_px = 16
+width_px = 640
+height_px = 360
+show_icon = true
+icon_path = /absolute/path/to/icon.svg
+```
+
+Keys:
+
+- `theme` — `light` (default) or `dark`, as the base palette.
+- `color_bg`, `color_text`, `color_field_bg`, `color_border`,
+  `color_error`, `color_button_bg`, `color_button_hover`,
+  `color_primary_bg`, `color_primary_hover`, `color_quality_track`,
+  `color_icon` — `#RRGGBB` or `#RRGGBBAA` (alpha is forced opaque).
+  A text color that would be unreadable on its surface is rejected.
+- `font_family` — an installed font family name; `font_scale` —
+  0.8 to 1.5 (default 1.0).
+- `padding_px` (4-32, default 12), `gap_px` (2-24, default 8),
+  `field_px` (2-24, default 8), `field_py` (1-16, default 4),
+  `icon_size_px` (16-64, default 28).
+- `width_px` (340-1600, default 440), `height_px` (200-1200, default
+  280), `quality_extra_px` (0-200, default 50; added when the quality
+  bar is shown). Compositor rules can still override the requested size.
+- `show_icon` and `icon_path` — `icon_path` is an absolute path to an
+  SVG file (max 256 KiB); anything invalid falls back to the built-in
+  padlock. PNG/JPEG images and custom font files are not supported.
 
 ## Known limitations
 
