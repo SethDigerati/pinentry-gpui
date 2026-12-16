@@ -2,3 +2,7 @@
 *.asc
 .secrets/
 .agent-trash/
+/packaging/aur/src/
+/packaging/aur/pkg/
+/packaging/aur/*.pkg.tar.zst
+/packaging/aur/pinentry-gpui-*.tar.gz
