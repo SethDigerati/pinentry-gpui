@@ -1,0 +1,29 @@
+# Maintainer: Seth Digerati
+pkgname=pinentry-gpui
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Native Wayland pinentry with GPUI - floating popup, no Qt/GTK"
+arch=('x86_64' 'aarch64')
+url="https://github.com/SethDigerati/pinentry-gpui"
+license=('GPL-3.0-or-later')
+depends=('fontconfig' 'freetype2' 'gcc-libs' 'glibc' 'libxcb' 'libxkbcommon'
+         'vulkan-icd-loader' 'wayland')
+makedepends=('cargo' 'vulkan-headers')
+# !lto: wayland-backend's C log-shim must not be built as LTO-slim objects;
+# lld cannot resolve wl_log_trampoline_* symbols from a slim archive index.
+options=(!lto)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d3cef0aa60474521ba60539164db4c1b8c2d0215b3cbbe0e985e96ddc801851f')
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --locked
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 pinentry-gpui.desktop "$pkgdir/usr/share/applications/$pkgname.desktop"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

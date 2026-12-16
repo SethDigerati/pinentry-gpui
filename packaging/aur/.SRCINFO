@@ -1,0 +1,23 @@
+pkgbase = pinentry-gpui
+	pkgdesc = Native Wayland pinentry with GPUI - floating popup, no Qt/GTK
+	pkgver = 0.1.2
+	pkgrel = 1
+	url = https://github.com/SethDigerati/pinentry-gpui
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = vulkan-headers
+	depends = fontconfig
+	depends = freetype2
+	depends = gcc-libs
+	depends = glibc
+	depends = libxcb
+	depends = libxkbcommon
+	depends = vulkan-icd-loader
+	depends = wayland
+	options = !lto
+	source = pinentry-gpui-0.1.2.tar.gz::https://github.com/SethDigerati/pinentry-gpui/archive/refs/tags/v0.1.2.tar.gz
+	sha256sums = d3cef0aa60474521ba60539164db4c1b8c2d0215b3cbbe0e985e96ddc801851f
+
+pkgname = pinentry-gpui
