@@ -42,6 +42,17 @@ the bottom of this README.
 
 ## Install
 
+### mise
+
+[mise](https://mise.jdx.dev) can install it straight from the GitHub releases:
+
+```sh
+mise use -g github:SethDigerati/pinentry-gpui
+```
+
+Pin a version with `@0.2.0` if you prefer. Autodetection picks the tarball
+for your OS and architecture.
+
 ### curl installer
 
 ```sh
@@ -73,7 +84,8 @@ cargo build --release --locked
 install -Dm755 target/release/pinentry-gpui ~/.local/bin/pinentry-gpui
 ```
 
-Requires a Rust toolchain supporting edition 2024 (Rust 1.85+).
+Requires a Rust toolchain supporting edition 2024 (Rust 1.85+). With mise
+installed, `mise run install` does the same thing.
 
 ### AUR
 

@@ -1,0 +1,28 @@
+# mise tasks for pinentry-gpui.
+# Run with `mise run <task>`.
+
+[tasks.test]
+description = "Run the test suite"
+run = "cargo test"
+
+[tasks.install]
+description = "Build the release binary and install it to ~/.local/bin"
+run = [
+  "cargo build --release --locked",
+  "install -Dm755 target/release/pinentry-gpui ~/.local/bin/pinentry-gpui",
+]
+
+[tasks.bundle]
+description = "Assemble a self-contained release tree under dist/"
+run = "sh scripts/bundle.sh"
+
+[tasks.release]
+description = "Check version consistency and tests, then print the tagging commands"
+run = '''
+set -eu
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+grep -q "$version" src/main.rs
+grep -q "$version" src/protocol.rs
+cargo test --locked
+echo "v$version is ready: git tag v$version && git push origin main v$version"
+'''
