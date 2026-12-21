@@ -19,6 +19,7 @@
 //! GPUI dialog view and the dialog service that opens prompt windows
 //! on behalf of the protocol thread.
 
+use crate::agentctx::AgentContext;
 use crate::config::UiConfig;
 use crate::prompt::{PromptKind, PromptRequest, PromptResult};
 use gpui::{
@@ -125,6 +126,7 @@ pub struct PinentryView {
     local_error: String,
     done: bool,
     cfg: UiConfig,
+    ctx: AgentContext,
 }
 
 impl PinentryView {
@@ -139,6 +141,7 @@ impl PinentryView {
             local_error: String::new(),
             done: false,
             cfg,
+            ctx: AgentContext::load(),
         }
     }
 
@@ -394,6 +397,29 @@ impl Render for PinentryView {
             } else {
                 col = col.child(div().child(self.req.description.clone()));
             }
+        }
+
+        if !self.ctx.is_empty() {
+            let mut info = div()
+                .flex()
+                .flex_col()
+                .gap(px(2.0))
+                .p(px(6.0))
+                .rounded_sm()
+                .border_1()
+                .border_color(rgba(self.cfg.theme.border))
+                .bg(rgba(self.cfg.theme.field_bg))
+                .text_size(px(12.0 * self.cfg.font_scale));
+            if let Some(command) = &self.ctx.command {
+                info = info.child(div().child(format!("Command: {command}")));
+            }
+            if let Some(purpose) = &self.ctx.purpose {
+                info = info.child(div().child(format!("Purpose: {purpose}")));
+            }
+            if let Some(conversation) = &self.ctx.conversation {
+                info = info.child(div().child(format!("Conversation: {conversation}")));
+            }
+            col = col.child(info);
         }
 
         let error_text = if !self.local_error.is_empty() {

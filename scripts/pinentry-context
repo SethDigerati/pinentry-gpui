@@ -1,0 +1,66 @@
+#!/bin/sh
+# pinentry-context - attach command/purpose context to pinentry prompts
+#
+# Usage:
+#   pinentry-context [--cmd TEXT] [--purpose TEXT] [--conversation TITLE] -- COMMAND [ARGS...]
+#
+# Agents that may trigger a pinentry popup are required to run commands
+# through this wrapper (or to set the same variables themselves). The
+# context is written to the runtime context file read by pinentry-gpui,
+# because gpg-agent is often already running and would never see a fresh
+# environment variable from the caller's shell.
+#
+# Example:
+#   pinentry-context --purpose "sign the v0.2.0 release" -- gpg --detach-sign file
+
+set -eu
+
+cmd=""
+purpose=""
+conversation=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --cmd) cmd=${2:-}; shift 2 ;;
+        --purpose) purpose=${2:-}; shift 2 ;;
+        --conversation) conversation=${2:-}; shift 2 ;;
+        --) shift; break ;;
+        *) break ;;
+    esac
+done
+
+if [ $# -eq 0 ]; then
+    echo "usage: pinentry-context [--cmd TEXT] [--purpose TEXT] [--conversation TITLE] -- COMMAND [ARGS...]" >&2
+    exit 2
+fi
+
+if [ -z "$cmd" ]; then
+    cmd="$*"
+fi
+
+# One line per field; pinentry-gpui sanitizes and ignores malformed lines.
+one_line() {
+    printf '%s' "$1" | tr '\n\r\t' '   '
+}
+
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+dir="$runtime/pinentry-gpui"
+file="$dir/context"
+
+mkdir -p -m 700 "$dir"
+umask 077
+{
+    printf 'cmd = %s\n' "$(one_line "$cmd")"
+    printf 'purpose = %s\n' "$(one_line "$purpose")"
+    printf 'conversation = %s\n' "$(one_line "$conversation")"
+    printf 'pid = %s\n' "$$"
+} >"$file"
+
+PINENTRY_GPUI_AGENT_CMD=$cmd
+PINENTRY_GPUI_AGENT_PURPOSE=$purpose
+PINENTRY_GPUI_CONVERSATION=$conversation
+export PINENTRY_GPUI_AGENT_CMD PINENTRY_GPUI_AGENT_PURPOSE PINENTRY_GPUI_CONVERSATION
+
+trap 'rm -f "$file"' EXIT INT TERM
+
+"$@"

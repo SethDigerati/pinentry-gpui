@@ -20,6 +20,7 @@
 //! sessions (wlroots and compatible). Speaks the Assuan pinentry
 //! protocol on stdin/stdout, like pinentry-qt and pinentry-gtk.
 
+mod agentctx;
 mod assuan;
 mod config;
 mod prompt;

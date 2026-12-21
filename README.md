@@ -24,6 +24,9 @@ the bottom of this README.
 - Optional appearance customization via a config file: colors, font
   family/scale, spacing, default window size, and a user-supplied SVG
   icon (see [Customization](#customization))
+- Agent context line: the popup shows the command being run and its
+  purpose when an agent supplies them, optionally with a conversation
+  title (see [Agent integration](#agent-integration))
 - Single small binary, one process per prompt, no daemon, no network
 
 ## Requirements
@@ -81,6 +84,42 @@ for_window [app_id="pinentry-gpui"] floating enable, border normal, move positio
 
 Other wlroots compositors (Hyprland, river, labwc, wayfire) accept the
 window as a normal toplevel; no compositor-specific APIs are used.
+
+## Agent integration
+
+When an AI agent runs a command that may trigger this popup, it is
+**required** by this project's policy to state the command and the purpose
+of running it. The popup shows that context above the prompt, plus the
+conversation title when one is attached.
+
+Use the wrapper from this repository. It writes the context where
+`gpg-agent`'s child process can read it, because environment variables set
+in the caller's shell never reach an already-running agent:
+
+```sh
+scripts/pinentry-context --purpose "sign the release tarball" \
+    --conversation "v0.2.0 release" -- gpg --detach-sign file.tar.gz
+```
+
+| Source | Meaning |
+|---|---|
+| `--cmd TEXT` / `PINENTRY_GPUI_AGENT_CMD` | command being run |
+| `--purpose TEXT` / `PINENTRY_GPUI_AGENT_PURPOSE` | why it is being run |
+| `--conversation TITLE` / `PINENTRY_GPUI_CONVERSATION` | optional conversation title |
+
+The wrapper stores the context in
+`$XDG_RUNTIME_DIR/pinentry-gpui/context` (override with
+`PINENTRY_GPUI_CONTEXT_FILE`) and removes it when the command exits. If no
+context is supplied at all, the popup falls back to the nearest ancestor
+process name, so it always says something about what asked. Values are
+truncated and never logged.
+
+For agent harnesses, add this rule to the project or global agent
+instructions:
+
+> Before running any command that may invoke pinentry (gpg, git signing,
+> ssh-add), run it through `pinentry-context` with `--purpose` describing
+> why, and `--conversation` when a conversation title exists.
 
 ## Customization
 
