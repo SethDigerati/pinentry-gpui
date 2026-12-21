@@ -42,6 +42,18 @@ the bottom of this README.
 
 ## Install
 
+### curl installer
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/SethDigerati/pinentry-gpui/main/install.sh -o install.sh
+sh install.sh
+```
+
+Installs the latest release into `~/.local` (override with
+`PREFIX=/usr/local sh install.sh`). The script verifies the published
+sha256 checksum before installing anything. Read it before running it;
+`curl -fsSL … | sh` also works if you accept that trade-off.
+
 ### Release tarball
 
 Download the tarball for your architecture from the
@@ -75,6 +87,9 @@ Point `gpg-agent` at it in `~/.gnupg/gpg-agent.conf`:
 ```conf
 pinentry-program /usr/bin/pinentry-gpui
 ```
+
+Use the full path where you actually installed it (for example
+`~/.local/bin/pinentry-gpui` after the curl installer).
 
 Then reload the agent:
 
