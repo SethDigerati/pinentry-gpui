@@ -27,13 +27,17 @@ the bottom of this README.
 - Agent context line: the popup shows the command being run and its
   purpose when an agent supplies them, optionally with a conversation
   title (see [Agent integration](#agent-integration))
+- Self-contained release tarball: every non-glibc library is bundled, so
+  installing needs nothing beyond a GPU driver
 - Single small binary, one process per prompt, no daemon, no network
 
 ## Requirements
 
 - A Wayland compositor (developed and tested on Sway/wlroots)
 - A Vulkan-capable GPU with a driver installed (GPUI renders via Vulkan)
-- Runtime libraries: `fontconfig`, `freetype2`, `libxkbcommon`, `libxcb`,
+- Release tarball: only `glibc` (2.35+) and the Vulkan driver are
+  external; all other libraries are bundled
+- Source builds: `fontconfig`, `freetype2`, `libxkbcommon`, `libxcb`,
   `wayland`, `vulkan-icd-loader`, `glibc`, `gcc-libs`
 
 ## Install
@@ -42,8 +46,13 @@ the bottom of this README.
 
 Download the tarball for your architecture from the
 [GitHub releases](https://github.com/SethDigerati/pinentry-gpui/releases),
-unpack it, and place the binary somewhere on your `PATH` (e.g. `/usr/bin`
-or `~/.local/bin`), along with `LICENSE`/`README.md` if you like.
+unpack it, and copy its contents into a prefix (the tree mirrors
+`/usr/local`):
+
+```sh
+tar -xzf pinentry-gpui-*-x86_64-linux.tar.gz
+cp -a pinentry-gpui-*/ /usr/local/   # or ~/.local/
+```
 
 ### From source
 
@@ -175,6 +184,10 @@ Keys:
 - `SETGENPIN` (suggested generated passphrase) is accepted but not shown.
 - `OPTION constraints-*` hints are displayed, not enforced locally.
 - Accelerators in button texts (`_x`) are stripped to plain text.
+- Release tarballs bundle shared libraries instead of linking fully
+  statically: the text stack's C libraries ship no static archives, and a
+  musl-static binary could not load the system's glibc Vulkan driver. The
+  GPU driver remains the only unavoidable external piece.
 
 ## Vendored `gpui_ce_linux` note
 

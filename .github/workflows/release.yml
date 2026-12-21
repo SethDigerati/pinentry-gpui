@@ -39,11 +39,8 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           root="pinentry-gpui-${version}-${{ matrix.arch }}-linux"
-          mkdir -p "$root"
-          install -Dm755 target/release/pinentry-gpui "$root/pinentry-gpui"
-          install -Dm644 LICENSE "$root/LICENSE"
-          install -Dm644 README.md "$root/README.md"
-          install -Dm644 pinentry-gpui.desktop "$root/pinentry-gpui.desktop"
+          sh scripts/bundle.sh target/release/pinentry-gpui dist
+          mv dist/pinentry-gpui-tree "$root"
           tar -czf "${root}.tar.gz" "$root"
           sha256sum "${root}.tar.gz" > "sha256sums-${{ matrix.arch }}.txt"
 

@@ -1,4 +1,5 @@
 /target
+/dist
 *.asc
 .secrets/
 .agent-trash/
