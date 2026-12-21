@@ -29,7 +29,7 @@ mod ui;
 
 use gpui::QuitMode;
 
-const VERSION_LINE: &str = "pinentry-gpui (pinentry) 0.1.3";
+const VERSION_LINE: &str = "pinentry-gpui (pinentry) 0.2.0";
 
 fn print_version() {
     println!("{}", VERSION_LINE);
