@@ -24,9 +24,12 @@ the bottom of this README.
 - Optional appearance customization via a config file: colors, font
   family/scale, spacing, default window size, and a user-supplied SVG
   icon (see [Customization](#customization))
-- Agent context line: the popup shows the command being run and its
-  purpose when an agent supplies them, optionally with a conversation
-  title (see [Agent integration](#agent-integration))
+- Agent context boxes: the command, purpose and optional conversation
+  title are shown as separate labeled boxes above the prompt (see
+  [Agent integration](#agent-integration)); the window grows to fit
+  longer content up to 1200px tall
+- Compact flat styling: square corners (no border radius) on every
+  control, including buttons, input fields, boxes and the quality bar
 - Self-contained release tarball: every non-glibc library is bundled, so
   installing needs nothing beyond a GPU driver
 - Single small binary, one process per prompt, no daemon, no network
@@ -115,7 +118,7 @@ The window identifies itself with `app_id` `pinentry-gpui` and title
 `Pinentry`, so a floating rule is easy:
 
 ```
-for_window [app_id="pinentry-gpui"] floating enable, border normal, move position center, resize set 440 280, focus
+for_window [app_id="pinentry-gpui"] floating enable, border normal, move position center, focus
 ```
 
 Other wlroots compositors (Hyprland, river, labwc, wayfire) accept the
@@ -125,8 +128,8 @@ window as a normal toplevel; no compositor-specific APIs are used.
 
 When an AI agent runs a command that may trigger this popup, it is
 **required** by this project's policy to state the command and the purpose
-of running it. The popup shows that context above the prompt, plus the
-conversation title when one is attached.
+of running it. The popup shows the command, the purpose and the optional
+conversation title in separate labeled boxes above the prompt.
 
 Use the wrapper from this repository. It writes the context where
 `gpg-agent`'s child process can read it, because environment variables set
@@ -160,7 +163,11 @@ instructions:
 ## Customization
 
 Appearance customization is optional and off by default: with no config
-file, the popup uses the built-in light theme and 440x280 size. Settings
+file, the popup uses the built-in light theme, is 560px wide, and sizes
+its height to fit the content (minimum 200px). When the content
+(description, agent context, error, prompt) needs more room, the window
+grows taller automatically up to 1200px, so avoid forcing a fixed height
+in compositor rules. Settings
 are read from `$XDG_CONFIG_HOME/pinentry-gpui/config.conf` (fallback
 `~/.config/pinentry-gpui/config.conf`), or from the absolute path in
 `PINENTRY_GPUI_CONFIG`, when each prompt starts. The format is simple
@@ -194,11 +201,12 @@ Keys:
   A text color that would be unreadable on its surface is rejected.
 - `font_family` — an installed font family name; `font_scale` —
   0.8 to 1.5 (default 1.0).
-- `padding_px` (4-32, default 12), `gap_px` (2-24, default 8),
-  `field_px` (2-24, default 8), `field_py` (1-16, default 4),
-  `icon_size_px` (16-64, default 28).
-- `width_px` (340-1600, default 440), `height_px` (200-1200, default
-  280), `quality_extra_px` (0-200, default 50; added when the quality
+- `padding_px` (4-32, default 10), `gap_px` (2-24, default 6),
+  `field_px` (2-24, default 6), `field_py` (1-16, default 3),
+  `icon_size_px` (16-64, default 24).
+- `width_px` (340-1600, default 560), `height_px` (200-1200, default
+  200; minimum height — the window grows past it to fit the content),
+  `quality_extra_px` (0-200, default 50; added when the quality
   bar is shown). Compositor rules can still override the requested size.
 - `show_icon` and `icon_path` — `icon_path` is an absolute path to an
   SVG file (max 256 KiB); anything invalid falls back to the built-in

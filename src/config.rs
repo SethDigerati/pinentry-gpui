@@ -57,16 +57,16 @@ pub(crate) const THEME_LIGHT: Theme = Theme {
 };
 
 pub(crate) const THEME_DARK: Theme = Theme {
-    bg: 0x24262bff,
+    bg: 0x0f1115ff,
     text: 0xe8e9edff,
-    field_bg: 0x1b1d21ff,
-    border: 0x555963ff,
+    field_bg: 0x080a0dff,
+    border: 0x3d434dff,
     error: 0xff6b6bff,
-    button_bg: 0x3a3d44ff,
-    button_hover: 0x454955ff,
+    button_bg: 0x1f2228ff,
+    button_hover: 0x2a2e36ff,
     primary_bg: 0x2f6fedff,
     primary_hover: 0x4584ffff,
-    quality_track: 0x3d4048ff,
+    quality_track: 0x22262dff,
     icon: 0x8ab4ffff,
 };
 
@@ -98,14 +98,14 @@ impl Default for UiConfig {
             theme: THEME_LIGHT,
             font_family: None,
             font_scale: 1.0,
-            padding_px: 12.0,
-            gap_px: 8.0,
-            field_px: 8.0,
-            field_py: 4.0,
-            width_px: 440.0,
-            height_px: 280.0,
+            padding_px: 10.0,
+            gap_px: 6.0,
+            field_px: 6.0,
+            field_py: 3.0,
+            width_px: 560.0,
+            height_px: 200.0,
             quality_extra_px: 50.0,
-            icon_size_px: 28.0,
+            icon_size_px: 24.0,
             show_icon: false,
             icon_svg: None,
         }
@@ -436,14 +436,14 @@ mod tests {
         assert_eq!(cfg.theme, THEME_LIGHT);
         assert_eq!(cfg.font_family, None);
         assert_eq!(cfg.font_scale, 1.0);
-        assert_eq!(cfg.padding_px, 12.0);
-        assert_eq!(cfg.gap_px, 8.0);
-        assert_eq!(cfg.field_px, 8.0);
-        assert_eq!(cfg.field_py, 4.0);
-        assert_eq!(cfg.width_px, 440.0);
-        assert_eq!(cfg.height_px, 280.0);
+        assert_eq!(cfg.padding_px, 10.0);
+        assert_eq!(cfg.gap_px, 6.0);
+        assert_eq!(cfg.field_px, 6.0);
+        assert_eq!(cfg.field_py, 3.0);
+        assert_eq!(cfg.width_px, 560.0);
+        assert_eq!(cfg.height_px, 200.0);
         assert_eq!(cfg.quality_extra_px, 50.0);
-        assert_eq!(cfg.icon_size_px, 28.0);
+        assert_eq!(cfg.icon_size_px, 24.0);
         assert!(!cfg.show_icon);
         assert!(cfg.icon_svg.is_none());
     }
